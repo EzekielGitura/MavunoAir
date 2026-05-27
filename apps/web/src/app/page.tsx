@@ -18,6 +18,7 @@ import {
   Truck
 } from "lucide-react";
 import { MapPanel } from "../components/MapPanel";
+import { UssdSimulator } from "../components/UssdSimulator";
 import {
   apiBase,
   EventLog,
@@ -42,7 +43,8 @@ const modeLabel: Record<Order["recommendedMode"], string> = {
   drone: "Drone",
   hybrid: "Hybrid",
   bike: "Bike",
-  van: "Van"
+  van: "Van",
+  lorry: "Lorry"
 };
 
 const typeLabel: Record<Order["type"], string> = {
@@ -82,7 +84,7 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
 
   const selectedOrder = useMemo(
-    () => orders.find((order) => order.id === selectedOrderId) ?? orders[0] ?? null,
+    () => orders.find((order) => order.id === selectedOrderId) ?? null,
     [orders, selectedOrderId]
   );
 
@@ -110,7 +112,6 @@ export default function Home() {
       setVehicles(vehicleData);
       setEvents(eventData);
       setTelemetry(telemetryData);
-      setSelectedOrderId((current) => current ?? orderData[0]?.id ?? null);
       setError(null);
     } catch (currentError) {
       setError(
@@ -158,11 +159,18 @@ export default function Home() {
   async function createDemoOrder() {
     const created = await postJson<Order>("/api/orders", {
       type: "produce_pickup",
-      item: "French beans",
-      quantityKg: 22,
-      urgency: "high"
+      item: "Bulk maize harvest",
+      quantityKg: 760,
+      urgency: "normal"
     });
     setSelectedOrderId(created.id);
+    await loadData();
+  }
+
+  async function handleUssdComplete(orderId?: string) {
+    if (orderId) {
+      setSelectedOrderId(orderId);
+    }
     await loadData();
   }
 
@@ -223,19 +231,20 @@ export default function Home() {
           <div className="panel-heading">
             <div>
               <p className="eyebrow">Live routing</p>
-              <h2>Drone, bike, and van coordination</h2>
+              <h2>Drone, bike, van, and lorry coordination</h2>
             </div>
             <div className="legend">
               <span><i className="legend-dot drone" />Drone</span>
               <span><i className="legend-dot hybrid" />Hybrid</span>
               <span><i className="legend-dot bike" />Bike</span>
               <span><i className="legend-dot van" />Van</span>
+              <span><i className="legend-dot lorry" />Lorry</span>
             </div>
           </div>
           <MapPanel
             orders={orders}
             telemetry={telemetry}
-            selectedOrderId={selectedOrder?.id ?? null}
+            selectedOrderId={selectedOrderId}
             onSelectOrder={setSelectedOrderId}
           />
         </div>
@@ -271,6 +280,21 @@ export default function Home() {
                 <InfoPill label="Distance" value={`${selectedOrder.distanceKm} km`} />
                 <InfoPill label="Progress" value={`${selectedTelemetry?.progress ?? 0}%`} />
               </div>
+              <div className="route-progress">
+                <div>
+                  <span>Traceability</span>
+                  <strong>
+                    {selectedTelemetry?.status === "delivered"
+                      ? "Arrived at destination"
+                      : selectedOrder.status === "in_transit"
+                      ? "Live route simulation"
+                      : "Ready to dispatch"}
+                  </strong>
+                </div>
+                <div className="progress-track">
+                  <span style={{ width: `${selectedTelemetry?.progress ?? 0}%` }} />
+                </div>
+              </div>
               <p className="notes">{selectedOrder.notes}</p>
               <button className="primary-button full" onClick={dispatchSelected}>
                 <Route size={18} />
@@ -278,10 +302,32 @@ export default function Home() {
               </button>
             </div>
           )}
+
+          {!selectedOrder && (
+            <div className="selected-detail empty-state">
+              <MapPin size={24} />
+              <strong>Kenya-wide route overview</strong>
+              <small>
+                Select a queue item, map marker, or completed USSD request to zoom into
+                its pickup, route, telemetry point, and delivery destination.
+              </small>
+            </div>
+          )}
         </aside>
       </section>
 
       <section className="lower-grid">
+        <div className="panel ussd-panel">
+          <div className="panel-heading">
+            <div>
+              <p className="eyebrow">Farmer access</p>
+              <h2>USSD simulator</h2>
+            </div>
+            <PhoneCall size={18} />
+          </div>
+          <UssdSimulator onSessionComplete={handleUssdComplete} />
+        </div>
+
         <div className="panel orders-panel">
           <div className="panel-heading">
             <div>
@@ -294,7 +340,7 @@ export default function Home() {
             {orders.map((order) => (
               <button
                 key={order.id}
-                className={`order-row ${selectedOrder?.id === order.id ? "active" : ""}`}
+                className={`order-row ${selectedOrderId === order.id ? "active" : ""}`}
                 onClick={() => setSelectedOrderId(order.id)}
               >
                 <span className={`mode-chip ${order.recommendedMode}`}>

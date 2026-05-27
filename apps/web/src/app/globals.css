@@ -11,6 +11,7 @@
   --amber: #d97706;
   --blue: #2563eb;
   --violet: #7c3aed;
+  --steel: #475569;
   --danger: #b42318;
   --shadow: 0 18px 44px rgba(23, 33, 47, 0.08);
 }
@@ -40,7 +41,7 @@ button {
 }
 
 .app-shell {
-  width: min(1480px, calc(100% - 32px));
+  width: min(1840px, calc(100% - 32px));
   margin: 0 auto;
   padding: 24px 0 40px;
 }
@@ -197,7 +198,9 @@ button {
 
 .lower-grid {
   display: grid;
-  grid-template-columns: minmax(360px, 1.1fr) minmax(360px, 1.1fr) minmax(300px, 0.8fr);
+  grid-template-columns:
+    minmax(460px, 1fr) minmax(420px, 1fr) minmax(420px, 1fr)
+    minmax(320px, 0.82fr);
   gap: 16px;
 }
 
@@ -226,10 +229,30 @@ button {
   overflow: hidden;
 }
 
+.map-wrap {
+  position: relative;
+}
+
 .map-surface {
   width: 100%;
   height: 526px;
   background: #dbe4d6;
+}
+
+.map-reset {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  z-index: 500;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--green-strong);
+  cursor: pointer;
+  font-weight: 900;
+  box-shadow: 0 8px 20px rgba(23, 33, 47, 0.14);
 }
 
 .legend {
@@ -276,6 +299,12 @@ button {
   background: var(--blue);
 }
 
+.legend-dot.lorry,
+.mode-chip.lorry,
+.vehicle-glyph.lorry {
+  background: var(--steel);
+}
+
 .control-panel {
   min-height: 600px;
 }
@@ -288,6 +317,17 @@ button {
   display: grid;
   gap: 18px;
   padding: 18px;
+}
+
+.selected-detail.empty-state {
+  align-content: center;
+  min-height: 420px;
+  color: var(--muted);
+}
+
+.selected-detail.empty-state strong {
+  color: var(--ink);
+  font-size: 19px;
 }
 
 .selected-detail strong,
@@ -325,6 +365,50 @@ button {
 .info-pill strong {
   margin: 0;
   font-size: 16px;
+}
+
+.route-progress {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.route-progress div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.route-progress span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.route-progress strong {
+  margin: 0;
+  color: var(--green-strong);
+  font-size: 13px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e6edf4;
+}
+
+.progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--green), var(--blue));
+  transition: width 420ms ease;
 }
 
 .notes {
@@ -396,8 +480,180 @@ button {
 
 .channel-panel,
 .fleet-panel,
-.orders-panel {
+.orders-panel,
+.ussd-panel {
   min-height: 420px;
+}
+
+.ussd-simulator {
+  display: grid;
+  grid-template-columns: 256px minmax(168px, 1fr);
+  gap: 18px;
+  padding: 18px;
+}
+
+.phone-shell {
+  padding: 12px;
+  border-radius: 24px;
+  background: #17212f;
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.phone-status,
+.phone-actions,
+.ussd-input-row {
+  display: flex;
+  align-items: center;
+}
+
+.phone-status {
+  justify-content: space-between;
+  padding: 2px 8px 10px;
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.phone-screen {
+  min-height: 196px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #e9f6ed;
+  color: #17212f;
+}
+
+.phone-screen small {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--green-strong);
+  font-weight: 900;
+}
+
+.phone-screen pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family:
+    "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.ussd-input-row {
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.ussd-input-row input {
+  min-width: 0;
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.icon-button.compact {
+  width: 38px;
+  height: 38px;
+  box-shadow: none;
+}
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.keypad button,
+.phone-actions button,
+.quick-flow {
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 900;
+}
+
+.keypad button {
+  height: 42px;
+  display: grid;
+  place-items: center;
+  background: #263447;
+  color: #ffffff;
+}
+
+.phone-actions {
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.phone-actions button {
+  min-height: 36px;
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--green);
+  color: #ffffff;
+}
+
+.phone-actions button:last-child {
+  flex: 0 0 38px;
+  background: #334155;
+}
+
+.ussd-side {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.quick-flow-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.quick-flow {
+  min-height: 44px;
+  background: #e7f5ef;
+  color: var(--green-strong);
+}
+
+.quick-flow:disabled,
+.phone-actions button:disabled {
+  cursor: wait;
+  opacity: 0.62;
+}
+
+.transcript-list {
+  display: grid;
+  gap: 8px;
+}
+
+.transcript-list p,
+.transcript-list article {
+  margin: 0;
+  padding: 11px;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.transcript-list strong,
+.transcript-list small {
+  display: block;
+}
+
+.transcript-list strong {
+  color: var(--ink);
 }
 
 .ussd-preview {
@@ -515,7 +771,7 @@ button {
 
 @media (max-width: 740px) {
   .app-shell {
-    width: min(100% - 20px, 1480px);
+    width: min(100% - 20px, 1840px);
     padding-top: 16px;
   }
 
@@ -551,5 +807,15 @@ button {
 
   .eta {
     margin-left: 0;
+  }
+
+  .ussd-simulator {
+    grid-template-columns: 1fr;
+  }
+
+  .phone-shell {
+    max-width: 300px;
+    margin: 0 auto;
+    width: 100%;
   }
 }

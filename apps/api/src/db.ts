@@ -92,6 +92,17 @@ function execute(sql: string, params: SQLInputValue[] = []) {
 
 const nowIso = () => new Date().toISOString();
 
+type VehicleSeed = [
+  string,
+  string,
+  Vehicle["type"],
+  number,
+  number | null,
+  string,
+  number,
+  number
+];
+
 const farmerFromRow = (row: Record<string, unknown>): Farmer => ({
   id: String(row.id),
   name: String(row.name),
@@ -152,9 +163,38 @@ const orderFromRow = (row: Record<string, unknown>): Order => ({
 });
 
 export const repository = {
+  ensureVehicle(vehicle: VehicleSeed) {
+    execute(
+      `
+      INSERT INTO vehicles VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET
+        name = excluded.name,
+        type = excluded.type,
+        capacity_kg = excluded.capacity_kg,
+        battery_percent = excluded.battery_percent,
+        status = excluded.status,
+        lat = excluded.lat,
+        lng = excluded.lng
+    `,
+      vehicle
+    );
+  },
+
   seed() {
     const existing = one<{ count: number }>("SELECT COUNT(*) AS count FROM farmers");
+    const lorrySeed: VehicleSeed = [
+      "lorry-01",
+      "Mavuno Cargo Lorry 01",
+      "lorry",
+      3200,
+      null,
+      "available",
+      -1.28,
+      36.84
+    ];
+
     if (existing && existing.count > 0) {
+      this.ensureVehicle(lorrySeed);
       return;
     }
 
@@ -221,7 +261,7 @@ export const repository = {
       ]
     ];
 
-    const vehicles = [
+    const vehicles: VehicleSeed[] = [
       [
         "drone-07",
         "Mavuno Hawk 07",
@@ -261,7 +301,8 @@ export const repository = {
         "available",
         -1.45,
         37.05
-      ]
+      ],
+      lorrySeed
     ];
 
     const insertFarmer = db.prepare(`
@@ -455,7 +496,7 @@ export const repository = {
       `
       UPDATE orders
       SET status = 'in_transit',
-          simulation_started_at = COALESCE(simulation_started_at, ?),
+          simulation_started_at = ?,
           updated_at = ?
       WHERE id = ?
     `,

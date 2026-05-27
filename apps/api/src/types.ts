@@ -4,7 +4,7 @@ export type RequestType =
   | "spraying_service"
   | "sample_transfer";
 
-export type TransportMode = "drone" | "bike" | "van" | "hybrid";
+export type TransportMode = "drone" | "bike" | "van" | "lorry" | "hybrid";
 
 export type OrderStatus =
   | "requested"

@@ -59,10 +59,16 @@ export function recommendRoute(input: RouteInput): RouteDecision {
     safetyFlags.push("Payload is above drone cargo limit");
   }
 
+  if (input.quantityKg > 420) {
+    safetyFlags.push("Load exceeds van capacity and needs lorry dispatch");
+  }
+
   let mode: TransportMode = "bike";
 
   if (input.type === "spraying_service") {
     mode = "drone";
+  } else if (input.quantityKg > 420) {
+    mode = "lorry";
   } else if (input.quantityKg <= 5 && distance <= 30) {
     mode = "drone";
   } else if (input.urgency === "high" && input.quantityKg <= 25 && distance <= 60) {
@@ -75,10 +81,12 @@ export function recommendRoute(input: RouteInput): RouteDecision {
     drone: 65,
     bike: 32,
     van: 45,
+    lorry: 38,
     hybrid: 48
   };
 
-  const handlingMinutes = mode === "hybrid" ? 18 : mode === "drone" ? 8 : 12;
+  const handlingMinutes =
+    mode === "hybrid" ? 18 : mode === "drone" ? 8 : mode === "lorry" ? 24 : 12;
   const etaMinutes = Math.max(
     10,
     Math.round((distance / speedByMode[mode]) * 60 + handlingMinutes)
@@ -91,6 +99,8 @@ export function recommendRoute(input: RouteInput): RouteDecision {
       ? "Split dispatch: drone handles the urgent portion while ground transport moves the remaining load."
       : mode === "van"
       ? "Ground vehicle is safer and cheaper for heavy or longer-distance movement."
+      : mode === "lorry"
+      ? "Lorry dispatch is required for bulk produce or input loads beyond van capacity."
       : "Bike dispatch is the fastest affordable ground option for this load.";
 
   return {

@@ -31,7 +31,7 @@ export type Order = {
   quantityKg: number;
   urgency: "low" | "normal" | "high";
   status: "requested" | "quoted" | "assigned" | "in_transit" | "delivered" | "attention";
-  recommendedMode: "drone" | "bike" | "van" | "hybrid";
+  recommendedMode: "drone" | "bike" | "van" | "lorry" | "hybrid";
   notes: string;
   pickupLat: number;
   pickupLng: number;
@@ -49,7 +49,7 @@ export type Order = {
 export type Vehicle = {
   id: string;
   name: string;
-  type: "drone" | "bike" | "van" | "hybrid";
+  type: "drone" | "bike" | "van" | "lorry" | "hybrid";
   capacityKg: number;
   batteryPercent: number | null;
   status: string;
@@ -106,4 +106,18 @@ export async function postJson<T>(path: string, body: unknown = {}): Promise<T> 
     throw new Error(`Request failed: ${response.status}`);
   }
   return response.json() as Promise<T>;
+}
+
+export async function postFormText(path: string, body: Record<string, string>) {
+  const response = await fetch(`${apiBase}${path}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    body: new URLSearchParams(body)
+  });
+  if (!response.ok) {
+    throw new Error(`Request failed: ${response.status}`);
+  }
+  return response.text();
 }

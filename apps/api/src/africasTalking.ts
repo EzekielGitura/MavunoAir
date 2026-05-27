@@ -37,7 +37,7 @@ export function handleUssd(req: Request, res: Response) {
       selections[0] === "1"
         ? "CON What produce are you moving?\n1. Strawberries\n2. Tomatoes\n3. Milk sample"
         : selections[0] === "2"
-        ? "CON Which input do you need?\n1. Seed pack\n2. Fertilizer bag\n3. Pesticide pack"
+        ? "CON Which input do you need?\n1. Seed pack\n2. Fertilizer bags\n3. Pesticide pack"
         : selections[0] === "3"
         ? "CON Crop spraying request\n1. Pest control\n2. Disease control"
         : "CON Enter order code, for example 1001";
@@ -47,6 +47,26 @@ export function handleUssd(req: Request, res: Response) {
 
   const service = selections[0];
   const itemChoice = selections[1];
+
+  if (service === "4") {
+    const rawCode = itemChoice.replace(/^ord-/i, "");
+    const order = repository.order(`ord-${rawCode}`);
+
+    if (!order) {
+      return response(
+        `END We could not find order ORD-${rawCode}. Please confirm the code and try again.`,
+        res
+      );
+    }
+
+    return response(
+      `END ${order.id.toUpperCase()}: ${order.item} is ${order.status.replace(
+        "_",
+        " "
+      )}. ETA ${order.etaMinutes} min by ${order.recommendedMode}.`,
+      res
+    );
+  }
 
   const typeByService: Record<string, RequestType> = {
     "1": "produce_pickup",
@@ -59,7 +79,7 @@ export function handleUssd(req: Request, res: Response) {
     "1:2": "Tomatoes",
     "1:3": "Milk sample",
     "2:1": "Drought-resistant seed pack",
-    "2:2": "Fertilizer bag",
+    "2:2": "Fertilizer bags",
     "2:3": "Pesticide pack",
     "3:1": "Pest control spray",
     "3:2": "Disease control spray"
@@ -67,7 +87,8 @@ export function handleUssd(req: Request, res: Response) {
 
   const type = typeByService[service] ?? "produce_pickup";
   const item = itemByChoice[`${service}:${itemChoice}`] ?? "Farm produce";
-  const quantityKg = type === "spraying_service" ? 0 : item.includes("bag") ? 15 : 4;
+  const quantityKg =
+    type === "spraying_service" ? 0 : item === "Fertilizer bags" ? 520 : 4;
   const origin =
     type === "input_delivery" ? buyer : farmer;
   const destination =
